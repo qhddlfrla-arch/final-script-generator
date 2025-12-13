@@ -1,0 +1,5 @@
+{
+  "name": "ViralScript AI",
+  "description": "유튜브 떡상 영상 분석 및 대본 생성기. 성공한 영상의 구조를 분석하고 새로운 주제로 재탄생시킵니다.",
+  "requestFramePermissions": []
+}
