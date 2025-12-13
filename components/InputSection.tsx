@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, FileText, Search, Youtube, Loader2, Tag, Lightbulb, Type } from 'lucide-react';
+import { ArrowRight, FileText, Search, Youtube, Loader2, Tag, Lightbulb, Type, Clock, MessageSquare } from 'lucide-react';
 import { extractYoutubeId, fetchYoutubeTranscript } from '../services/youtubeService';
 
 interface InputSectionProps {
@@ -8,6 +8,9 @@ interface InputSectionProps {
     category: string;
     myIdea: string;
     newTitle: string;
+    videoLength: string;
+    customLength: string;
+    scriptStyle: 'dialogue' | 'narration';
   }) => void;
   isLoading: boolean;
 }
@@ -17,6 +20,9 @@ const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isLoading }) => {
   const [category, setCategory] = useState('');
   const [myIdea, setMyIdea] = useState('');
   const [newTitle, setNewTitle] = useState('');
+  const [videoLength, setVideoLength] = useState('15분');
+  const [customLength, setCustomLength] = useState('');
+  const [scriptStyle, setScriptStyle] = useState<'dialogue' | 'narration'>('narration');
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [isLoadingTranscript, setIsLoadingTranscript] = useState(false);
   const [transcriptError, setTranscriptError] = useState<string | null>(null);
@@ -50,7 +56,10 @@ const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isLoading }) => {
       script,
       category,
       myIdea,
-      newTitle
+      newTitle,
+      videoLength,
+      customLength,
+      scriptStyle
     });
   };
 
@@ -142,11 +151,92 @@ const InputSection: React.FC<InputSectionProps> = ({ onSubmit, isLoading }) => {
           </p>
         </div>
 
-        {/* 4단계: 대본 입력 */}
+        {/* 4단계: 예상 영상 길이 */}
+        <div className="space-y-3 bg-gray-900/50 border border-gray-800 rounded-xl p-5">
+          <label className="flex items-center gap-2 text-sm font-bold text-gray-300">
+            <Clock className="w-4 h-4 text-blue-500" />
+            4단계: 예상 영상 길이
+          </label>
+          <div className="flex gap-2 flex-wrap">
+            {['8분', '15분', '30분', '사용자입력'].map((length) => (
+              <button
+                key={length}
+                type="button"
+                onClick={() => setVideoLength(length)}
+                className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+                  videoLength === length
+                    ? 'bg-blue-600 text-white border-2 border-blue-500'
+                    : 'bg-gray-800 text-gray-300 border-2 border-gray-700 hover:border-blue-500'
+                }`}
+                disabled={isLoading}
+              >
+                {length}
+              </button>
+            ))}
+          </div>
+          {videoLength === '사용자입력' && (
+            <input
+              type="text"
+              value={customLength}
+              onChange={(e) => setCustomLength(e.target.value)}
+              placeholder="예: 12분 30초, 또는 2500자"
+              className="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-base text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all mt-2"
+              disabled={isLoading}
+            />
+          )}
+          <p className="text-xs text-gray-500">
+            영상 길이에 맞춰 대본의 분량을 조절합니다.
+          </p>
+        </div>
+
+        {/* 5단계: 대본 스타일 */}
+        <div className="space-y-3 bg-gray-900/50 border border-gray-800 rounded-xl p-5">
+          <label className="flex items-center gap-2 text-sm font-bold text-gray-300">
+            <MessageSquare className="w-4 h-4 text-purple-500" />
+            5단계: 대본 스타일
+          </label>
+          <div className="flex gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setScriptStyle('dialogue')}
+              className={`flex-1 min-w-[200px] px-4 py-3 rounded-lg font-semibold transition-all ${
+                scriptStyle === 'dialogue'
+                  ? 'bg-purple-600 text-white border-2 border-purple-500'
+                  : 'bg-gray-800 text-gray-300 border-2 border-gray-700 hover:border-purple-500'
+              }`}
+              disabled={isLoading}
+            >
+              💬 대화 버전
+              <span className="block text-xs font-normal mt-1 opacity-80">
+                등장인물 간 대화 형식
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setScriptStyle('narration')}
+              className={`flex-1 min-w-[200px] px-4 py-3 rounded-lg font-semibold transition-all ${
+                scriptStyle === 'narration'
+                  ? 'bg-purple-600 text-white border-2 border-purple-500'
+                  : 'bg-gray-800 text-gray-300 border-2 border-gray-700 hover:border-purple-500'
+              }`}
+              disabled={isLoading}
+            >
+              🎙️ 나레이션 버전
+              <span className="block text-xs font-normal mt-1 opacity-80">
+                단독 나레이터 형식
+              </span>
+            </button>
+          </div>
+          <p className="text-xs text-gray-500">
+            대본의 전개 방식을 선택하세요.
+          </p>
+        </div>
+
+        {/* 6단계: 대본 입력 */}
         <div className="space-y-3">
           <label className="flex items-center gap-2 text-sm font-bold text-gray-300">
             <FileText className="w-4 h-4 text-rose-500" />
-            4단계: 벤치마킹할 떡상 대본 (필수)
+            6단계: 벤치마킹할 떡상 대본 (필수)
           </label>
           
           {inputMode === 'url' && (

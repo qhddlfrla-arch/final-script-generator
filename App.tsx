@@ -13,6 +13,9 @@ const App: React.FC = () => {
   const [category, setCategory] = useState<string>("");
   const [myIdea, setMyIdea] = useState<string>("");
   const [newTitle, setNewTitle] = useState<string>("");
+  const [videoLength, setVideoLength] = useState<string>("");
+  const [customLength, setCustomLength] = useState<string>("");
+  const [scriptStyle, setScriptStyle] = useState<'dialogue' | 'narration'>('narration');
   const [analysisResult, setAnalysisResult] = useState<AnalysisResponse | null>(null);
   const [finalResult, setFinalResult] = useState<FinalResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,11 +26,17 @@ const App: React.FC = () => {
     category: string;
     myIdea: string;
     newTitle: string;
+    videoLength: string;
+    customLength: string;
+    scriptStyle: 'dialogue' | 'narration';
   }) => {
     setOriginalScript(data.script);
     setCategory(data.category);
     setMyIdea(data.myIdea);
     setNewTitle(data.newTitle);
+    setVideoLength(data.videoLength);
+    setCustomLength(data.customLength);
+    setScriptStyle(data.scriptStyle);
     setAppStep(AppStep.ANALYZING);
     setError(null);
     try {
@@ -52,20 +61,25 @@ const App: React.FC = () => {
     setAppStep(AppStep.GENERATING);
     setError(null);
     try {
+      const finalLength = videoLength === '사용자입력' ? customLength : videoLength;
       const script = await generateFinalScript({
         originalScript,
         analysis: analysisResult.analysis,
         targetTopic: topic,
         category,
         myIdea,
-        newTitle
+        newTitle,
+        videoLength: finalLength,
+        scriptStyle
       });
       setFinalResult({
         analysis: analysisResult.analysis,
         generatedScript: script,
         topic: topic,
         category,
-        title: newTitle
+        title: newTitle,
+        videoLength: finalLength,
+        scriptStyle
       });
       setAppStep(AppStep.COMPLETED);
     } catch (err: any) {
@@ -80,6 +94,9 @@ const App: React.FC = () => {
     setCategory("");
     setMyIdea("");
     setNewTitle("");
+    setVideoLength("");
+    setCustomLength("");
+    setScriptStyle('narration');
     setAnalysisResult(null);
     setFinalResult(null);
     setAppStep(AppStep.INPUT);

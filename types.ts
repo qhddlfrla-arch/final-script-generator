@@ -11,6 +11,9 @@ export interface ScriptGenerationRequest {
   category?: string;
   myIdea?: string;
   newTitle?: string;
+  videoLength?: string;
+  customLength?: string;
+  scriptStyle?: 'dialogue' | 'narration';
 }
 
 export interface FinalResult {
@@ -19,6 +22,8 @@ export interface FinalResult {
   topic: string;
   category?: string;
   title?: string;
+  videoLength?: string;
+  scriptStyle?: string;
 }
 
 export enum AppStep {

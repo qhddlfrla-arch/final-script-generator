@@ -77,6 +77,11 @@ export const analyzeScriptAndSuggestTopics = async (
 
 // Step 2: Generate Script based on Topic
 export const generateFinalScript = async (data: ScriptGenerationRequest): Promise<string> => {
+  const finalLength = data.videoLength || '15분';
+  const styleDescription = data.scriptStyle === 'dialogue' 
+    ? '대화 형식 (등장인물 간 주고받는 대화로 구성)' 
+    : '나레이션 형식 (단독 나레이터가 진행)';
+  
   const prompt = `
     역할: 당신은 100만 유튜버의 메인 작가입니다.
     
@@ -87,6 +92,8 @@ export const generateFinalScript = async (data: ScriptGenerationRequest): Promis
     - 콘텐츠 카테고리: "${data.category || '일반'}"
     - 선택된 주제: "${data.targetTopic}"
     ${data.newTitle ? `- 영상 제목: "${data.newTitle}"` : ''}
+    - 예상 영상 길이: ${finalLength}
+    - 대본 스타일: ${styleDescription}
     ${data.myIdea ? `- 핵심 지침 및 아이디어 (반드시 반영): "${data.myIdea}"` : ''}
     - 원본의 구조 분석: 
       ${data.analysis}
@@ -97,10 +104,13 @@ export const generateFinalScript = async (data: ScriptGenerationRequest): Promis
       
     지침:
     1. 원본의 호흡, 문체, 긴장감 조성 방식을 그대로 모방하되 내용은 새로운 주제로 채우세요.
-    2. [오프닝], [본론], [클라이막스], [마무리] 등 구조를 명확히 구분하세요.
-    3. 편집자에게 주는 지시문(예: *빠른 화면 전환*, *자료 화면*)을 포함하세요.
-    4. 언어는 자연스러운 한국어 구어체를 사용하세요.
-    ${data.myIdea ? `5. **중요**: 다음 핵심 지침을 반드시 대본에 반영하세요: "${data.myIdea}"` : ''}
+    2. 예상 영상 길이 ${finalLength}에 맞춰 적절한 분량으로 작성하세요.
+    3. ${styleDescription}로 작성하세요.
+       ${data.scriptStyle === 'dialogue' ? '- 등장인물의 이름을 명시하고 대화를 주고받는 형식으로 작성하세요.\n       - 예: "진행자: 여러분, 오늘은~", "게스트: 정말 놀라운데요?"' : '- 나레이터가 직접 시청자에게 말하는 형식으로 작성하세요.\n       - 예: "여러분, 오늘 제가 소개할 이야기는..."'}
+    4. [오프닝], [본론], [클라이막스], [마무리] 등 구조를 명확히 구분하세요.
+    5. 편집자에게 주는 지시문(예: *빠른 화면 전환*, *자료 화면*)을 포함하세요.
+    6. 언어는 자연스러운 한국어 구어체를 사용하세요.
+    ${data.myIdea ? `7. **중요**: 다음 핵심 지침을 반드시 대본에 반영하세요: "${data.myIdea}"` : ''}
     
     출력:
     Markdown 형식으로 대본만 작성하세요.
