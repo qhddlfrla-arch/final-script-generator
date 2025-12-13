@@ -10,17 +10,32 @@ import { AlertCircle } from 'lucide-react';
 const App: React.FC = () => {
   const [appStep, setAppStep] = useState<AppStep>(AppStep.INPUT);
   const [originalScript, setOriginalScript] = useState<string>("");
+  const [category, setCategory] = useState<string>("");
+  const [myIdea, setMyIdea] = useState<string>("");
+  const [newTitle, setNewTitle] = useState<string>("");
   const [analysisResult, setAnalysisResult] = useState<AnalysisResponse | null>(null);
   const [finalResult, setFinalResult] = useState<FinalResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Step 1: User submits script -> Analyze
-  const handleAnalyze = async (script: string) => {
-    setOriginalScript(script);
+  const handleAnalyze = async (data: {
+    script: string;
+    category: string;
+    myIdea: string;
+    newTitle: string;
+  }) => {
+    setOriginalScript(data.script);
+    setCategory(data.category);
+    setMyIdea(data.myIdea);
+    setNewTitle(data.newTitle);
     setAppStep(AppStep.ANALYZING);
     setError(null);
     try {
-      const response = await analyzeScriptAndSuggestTopics(script);
+      const response = await analyzeScriptAndSuggestTopics(
+        data.script,
+        data.category,
+        data.newTitle
+      );
       setAnalysisResult(response);
       setAppStep(AppStep.TOPIC_SELECTION);
     } catch (err: any) {
@@ -40,12 +55,17 @@ const App: React.FC = () => {
       const script = await generateFinalScript({
         originalScript,
         analysis: analysisResult.analysis,
-        targetTopic: topic
+        targetTopic: topic,
+        category,
+        myIdea,
+        newTitle
       });
       setFinalResult({
         analysis: analysisResult.analysis,
         generatedScript: script,
-        topic: topic
+        topic: topic,
+        category,
+        title: newTitle
       });
       setAppStep(AppStep.COMPLETED);
     } catch (err: any) {
@@ -57,6 +77,9 @@ const App: React.FC = () => {
 
   const handleReset = () => {
     setOriginalScript("");
+    setCategory("");
+    setMyIdea("");
+    setNewTitle("");
     setAnalysisResult(null);
     setFinalResult(null);
     setAppStep(AppStep.INPUT);

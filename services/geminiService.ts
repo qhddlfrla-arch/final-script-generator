@@ -8,24 +8,31 @@ const getApiKey = () => {
 const ai = new GoogleGenAI({ apiKey: getApiKey() });
 
 // Step 1: Analyze Script and Suggest Topics
-export const analyzeScriptAndSuggestTopics = async (script: string): Promise<AnalysisResponse> => {
+export const analyzeScriptAndSuggestTopics = async (
+  script: string,
+  category: string,
+  customTitle?: string
+): Promise<AnalysisResponse> => {
   const prompt = `
     역할: 당신은 대한민국 최고의 유튜브 전략가입니다.
     
     작업:
     1. 입력된 "원본 대본"을 심층 분석하여 바이럴 공식(Hook, 구조, 리텐션 전략)을 파악하세요.
-    2. 이 구조를 활용했을 때 대박이 날 수 있는 "새로운 주제" 5가지를 제안하세요. (다양한 니치 주제 추천)
+    2. 카테고리 "${category}"에 맞는 이 구조를 활용했을 때 대박이 날 수 있는 "새로운 주제" 5가지를 제안하세요.
+    ${customTitle ? '' : '3. 이 대본 스타일에 맞는 떡상할 만한 제목 3가지를 추천하세요.'}
     
     원본 대본:
     """
     ${script}
     """
     
+    콘텐츠 카테고리: ${category}
+    
     출력 포맷 (JSON):
     반드시 JSON 형식으로만 응답하세요.
     {
       "analysis": "분석 내용 (Markdown 형식으로 작성: 훅 분석, 구조, 킬러 포인트 등)",
-      "suggestedTopics": ["주제 1", "주제 2", "주제 3", "주제 4", "주제 5"]
+      "suggestedTopics": ["주제 1", "주제 2", "주제 3", "주제 4", "주제 5"]${customTitle ? '' : ',\n      "suggestedTitles": ["제목 1", "제목 2", "제목 3"]'}
     }
   `;
 
@@ -42,9 +49,15 @@ export const analyzeScriptAndSuggestTopics = async (script: string): Promise<Ana
             suggestedTopics: { 
               type: Type.ARRAY,
               items: { type: Type.STRING }
-            }
+            },
+            ...(customTitle ? {} : {
+              suggestedTitles: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING }
+              }
+            })
           },
-          required: ["analysis", "suggestedTopics"]
+          required: customTitle ? ["analysis", "suggestedTopics"] : ["analysis", "suggestedTopics", "suggestedTitles"]
         }
       }
     });
@@ -52,7 +65,8 @@ export const analyzeScriptAndSuggestTopics = async (script: string): Promise<Ana
     const result = JSON.parse(response.text || "{}");
     return {
       analysis: result.analysis || "분석에 실패했습니다.",
-      suggestedTopics: result.suggestedTopics || []
+      suggestedTopics: result.suggestedTopics || [],
+      suggestedTitles: result.suggestedTitles
     };
 
   } catch (error) {
@@ -70,7 +84,10 @@ export const generateFinalScript = async (data: ScriptGenerationRequest): Promis
     분석된 "바이럴 구조"를 바탕으로, 선택된 "새로운 주제"에 맞춰 100% 최적화된 대본을 작성하세요.
     
     입력 정보:
+    - 콘텐츠 카테고리: "${data.category || '일반'}"
     - 선택된 주제: "${data.targetTopic}"
+    ${data.newTitle ? `- 영상 제목: "${data.newTitle}"` : ''}
+    ${data.myIdea ? `- 핵심 지침 및 아이디어 (반드시 반영): "${data.myIdea}"` : ''}
     - 원본의 구조 분석: 
       ${data.analysis}
     - 원본 대본 참고용:
@@ -83,6 +100,7 @@ export const generateFinalScript = async (data: ScriptGenerationRequest): Promis
     2. [오프닝], [본론], [클라이막스], [마무리] 등 구조를 명확히 구분하세요.
     3. 편집자에게 주는 지시문(예: *빠른 화면 전환*, *자료 화면*)을 포함하세요.
     4. 언어는 자연스러운 한국어 구어체를 사용하세요.
+    ${data.myIdea ? `5. **중요**: 다음 핵심 지침을 반드시 대본에 반영하세요: "${data.myIdea}"` : ''}
     
     출력:
     Markdown 형식으로 대본만 작성하세요.
