@@ -1,7 +1,11 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { AnalysisResponse, ScriptGenerationRequest } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getApiKey = () => {
+  return import.meta.env.VITE_GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || '';
+};
+
+const ai = new GoogleGenAI({ apiKey: getApiKey() });
 
 // Step 1: Analyze Script and Suggest Topics
 export const analyzeScriptAndSuggestTopics = async (script: string): Promise<AnalysisResponse> => {
